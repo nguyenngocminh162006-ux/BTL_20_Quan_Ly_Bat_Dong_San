@@ -293,3 +293,82 @@ CREATE INDEX IX_HoaDon_HopDong ON HoaDon(MaHopDong, TrangThai) WHERE DaXoaMem = 
 CREATE INDEX IX_NhatKy_DoiTuong ON NhatKyHeThong(TenDoiTuong, MaDoiTuong, NgayTao DESC);
 GO
 
+USE QuanLyBatDongSan;
+GO
+
+-- 1. Vai trò chuẩn (3 vai trò RBAC)
+IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 1)
+    INSERT INTO VaiTro VALUES (1, 'QUAN_TRI', N'Quản trị viên', N'Quản trị hệ thống, duyệt tin, duyệt KYC');
+IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 2)
+    INSERT INTO VaiTro VALUES (2, 'MOI_GIOI', N'Môi giới', N'Đăng tin bán/cho thuê, lập hợp đồng');
+IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 3)
+    INSERT INTO VaiTro VALUES (3, 'KHACH_HANG', N'Khách hàng', N'Tìm căn hộ, nộp KYC, ký hợp đồng');
+GO
+
+-- 2. Tài khoản mẫu khởi tạo
+IF NOT EXISTS (SELECT 1 FROM TaiKhoan WHERE MaTaiKhoan = 1)
+    INSERT INTO TaiKhoan (MaTaiKhoan, Email, MatKhauBam, HoTen, SoDienThoai, MaVaiTro)
+    VALUES (1, 'admin@bds.vn', 'HASH_ADMIN_123', N'Nguyễn Ngọc Minh', '0901000001', 1);
+IF NOT EXISTS (SELECT 1 FROM TaiKhoan WHERE MaTaiKhoan = 2)
+    INSERT INTO TaiKhoan (MaTaiKhoan, Email, MatKhauBam, HoTen, SoDienThoai, MaVaiTro)
+    VALUES (2, 'moigioi1@bds.vn', 'HASH_MG_123', N'Trần Minh Quân', '0901000002', 2);
+IF NOT EXISTS (SELECT 1 FROM TaiKhoan WHERE MaTaiKhoan = 3)
+    INSERT INTO TaiKhoan (MaTaiKhoan, Email, MatKhauBam, HoTen, SoDienThoai, MaVaiTro)
+    VALUES (3, 'khach1@bds.vn', 'HASH_KH_123', N'Lê Thu Hà', '0901000003', 3);
+GO
+
+-- 3. Môi giới & Khách hàng
+IF NOT EXISTS (SELECT 1 FROM MoiGioi WHERE MaMoiGioi = 1)
+    INSERT INTO MoiGioi (MaMoiGioi, MaTaiKhoan, SoChungChi, TyLeHoaHongMacDinh)
+    VALUES (1, 2, 'CCMG-HN-2026-001', 2.0);
+IF NOT EXISTS (SELECT 1 FROM KhachHang WHERE MaKhachHang = 1)
+    INSERT INTO KhachHang (MaKhachHang, MaTaiKhoan, SoCccd, NgaySinh, DiaChi, TrangThaiKyc)
+    VALUES (1, 3, '033099001234', '1999-05-12', N'Hưng Yên', N'Đã xác minh');
+GO
+
+-- 4. Dự án mẫu (3 dự án)
+IF NOT EXISTS (SELECT 1 FROM DuAn WHERE MaDuAn = 1)
+    INSERT INTO DuAn (MaDuAn, KyHieuDuAn, TenDuAn, DiaChi, QuanHuyen, TinhThanh, ChuDauTu, TongSoCan, TrangThai)
+    VALUES (1, 'DA-OCP2', N'Vinhomes Ocean Park 2', N'Nghĩa Trụ', N'Văn Giang', N'Hưng Yên', N'Vingroup', 1200, N'Đang mở bán');
+IF NOT EXISTS (SELECT 1 FROM DuAn WHERE MaDuAn = 2)
+    INSERT INTO DuAn (MaDuAn, KyHieuDuAn, TenDuAn, DiaChi, QuanHuyen, TinhThanh, ChuDauTu, TongSoCan, TrangThai)
+    VALUES (2, 'DA-ECOPARK', N'Ecopark Sky Forest', N'Xuân Quan', N'Văn Giang', N'Hưng Yên', N'Ecopark', 800, N'Đang mở bán');
+IF NOT EXISTS (SELECT 1 FROM DuAn WHERE MaDuAn = 3)
+    INSERT INTO DuAn (MaDuAn, KyHieuDuAn, TenDuAn, DiaChi, QuanHuyen, TinhThanh, ChuDauTu, TongSoCan, TrangThai)
+    VALUES (3, 'DA-SMART', N'Vinhomes Smart City', N'Tây Mỗ', N'Nam Từ Liêm', N'Hà Nội', N'Vingroup', 1500, N'Hoàn thành');
+GO
+
+-- 5. Căn hộ mẫu (3 căn)
+IF NOT EXISTS (SELECT 1 FROM CanHo WHERE MaCanHo = 1)
+    INSERT INTO CanHo (MaCanHo, MaDuAn, MaSoCan, Tang, DienTich, SoPhongNgu, SoPhongTam, GiaBan, GiaChoThue, TrangThai)
+    VALUES (1, 1, 'S1-1205', 12, 68.5, 2, 2, 2850000000, 11000000, N'Còn trống');
+IF NOT EXISTS (SELECT 1 FROM CanHo WHERE MaCanHo = 2)
+    INSERT INTO CanHo (MaCanHo, MaDuAn, MaSoCan, Tang, DienTich, SoPhongNgu, SoPhongTam, GiaBan, GiaChoThue, TrangThai)
+    VALUES (2, 2, 'SF2-0802', 8, 75.0, 2, 2, 3200000000, 13000000, N'Còn trống');
+IF NOT EXISTS (SELECT 1 FROM CanHo WHERE MaCanHo = 3)
+    INSERT INTO CanHo (MaCanHo, MaDuAn, MaSoCan, Tang, DienTich, SoPhongNgu, SoPhongTam, GiaBan, GiaChoThue, TrangThai)
+    VALUES (3, 3, 'GS3-1508', 15, 55.0, 1, 1, 2400000000, 9500000, N'Còn trống');
+GO
+
+-- 6. Stored Procedures test Tuần 2
+CREATE OR ALTER PROCEDURE sp_VaiTro_LayTatCa
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT MaVaiTro, KyHieuVaiTro, TenVaiTro, MoTa
+    FROM VaiTro
+    ORDER BY MaVaiTro;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_DuAn_LayTatCa
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT *
+    FROM DuAn
+    WHERE DaXoaMem = 0
+    ORDER BY MaDuAn DESC;
+END
+GO
+
